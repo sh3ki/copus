@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Observer Schedule Management</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color-start: #0f2027; /* Dark blue */
+            --primary-color-end: #203a43; /* Darker blue */
+            --secondary-color-start: #2c5364; /* Blue-green */
+            --secondary-color-end: #203a43; /* Darker blue */
+            --text-light: #e0e0e0;
+            --text-dark: #333;
+            --sidebar-width: 280px;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--primary-color-start), var(--primary-color-end));
+            color: var(--text-light);
+            min-height: 100vh;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Header styles */
+        header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: fixed;
+            top: 0;
+            left: var(--sidebar-width);
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            transition: left 0.3s ease-in-out;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            font-size: 1.5rem;
+            color: #fff;
+        }
+        .logo img {
+            height: 40px;
+            margin-right: 15px;
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            color: var(--text-light);
+            margin-left: -150px;
+        }
+
+        .header-icons {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        .header-icons i {
+            font-size: 1.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .header-icons i:hover {
+            color: #17e891;
+        }
+        .user-icon-circle {
+            background: rgba(255, 255, 255, 0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.25rem;
+        }
+
+        /* Sidebar styles */
+        .custom-sidebar {
+            width: var(--sidebar-width);
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, #101c23, #0f2027);
+            color: var(--text-light);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+        }
+
+        .custom-sidebar h6 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 0.25rem;
+        }
+        
+        .custom-sidebar small {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .custom-sidebar hr {
+            border-color: rgba(255, 255, 255, 0.1);
+            margin: 1.5rem 0;
+        }
+
+        .custom-sidebar a {
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            transition: background 0.3s, color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .custom-sidebar a i {
+            font-size: 1.25rem;
+        }
+
+        .custom-sidebar a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #17e891;
+        }
+
+        .custom-sidebar a.active {
+            background: linear-gradient(to right, #2c5364, #203a43);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            color: #fff;
+        }
+
+        .logout-btn {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            border: none;
+            color: #fff;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            text-align: left;
+            width: 100%;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Main content styles */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 7rem 2rem 2rem 2rem;
+            transition: margin-left 0.3s ease-in-out;
+            margin-top: -70px;
+        }
+        
+        .card-border {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-control {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-light);
+        }
+        
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .form-control:focus {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: #17e891;
+            color: var(--text-light);
+            box-shadow: none;
+        }
+
+        .flash-message {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+        .flash-message.success {
+            background-color: rgba(23, 232, 145, 0.2);
+            color: #17e891;
+            border: 1px solid #17e891;
+        }
+        .flash-message.error {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+
+       .custom-table {
+  background: linear-gradient(to right, #0f2027, #2c5364); /* Dark blue to greenish */
+  color: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.custom-table thead {
+  background: rgba(0, 0, 0, 0.2);
+  color: #17e891; /* Accent green for headers */
+}
+
+.custom-table thead th {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.custom-table tbody tr {
+  background-color: rgba(255, 255, 255, 0.05);
+  transition: background-color 0.3s ease;
+}
+
+.custom-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.custom-table td, 
+.custom-table th {
+  vertical-align: middle;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Optional: Rounded corners on top only */
+.custom-table thead:first-child th:first-child {
+  border-top-left-radius: 12px;
+}
+.custom-table thead:first-child th:last-child {
+  border-top-right-radius: 12px;
+}
+
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--primary-color-start), var(--primary-color-end));
+            color: var(--text-light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+        }
+        .modal-header, .modal-footer {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        .modal-title {
+            color: #fff;
+        }
+        .btn-close {
+            filter: invert(1) brightness(2);
+        }
+
+        .btn-success {
+            background-color: #17e891;
+            border-color: #17e891;
+            color: #0f2027;
+        }
+        .btn-danger {
+            background-color: #e74c3c;
+            border-color: #e74c3c;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            border-color: #3498db;
+        }
+        .btn-secondary {
+            background-color: #7f8c8d;
+            border-color: #7f8c8d;
+        }
+
+        .badge.bg-warning { background-color: #f1c40f !important; color: #333 !important; }
+        .badge.bg-info { background-color: #3498db !important; color: #fff !important; }
+        .badge.bg-primary { background-color: #3498db !important; color: #fff !important; }
+        .badge.bg-success { background-color: #17e891 !important; color: #333 !important; }
+        .badge.bg-danger { background-color: #e74c3c !important; color: #fff !important; }
+        .badge.bg-secondary { background-color: #7f8c8d !important; color: #fff !important; }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .custom-sidebar {
+                transform: translateX(-100%);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+        .pagination-container {
+  text-align: center;
+  margin-top: 40px;
+}
+
+.pagination {
+  display: inline-block;
+  padding-left: 0;
+  margin: 0;
+  border-radius: 4px;
+}
+
+.pagination li {
+  display: inline;
+}
+
+.pagination a {
+  color: #007bff;
+  float: left;
+  padding: 8px 16px;
+  text-decoration: none;
+  transition: background-color 0.3s;
+  border: 1px solid #ddd;
+  margin: 0 4px;
+  border-radius: 4px;
+}
+
+.pagination a:hover:not(.active) {
+  background-color: #eee;
+}
+
+.pagination a.active {
+  background-color: #007bff;
+  color: white;
+  border: 1px solid #007bff;
+}
+
+        
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <!-- Sidebar -->
+        <div class="custom-sidebar">
+            <h6>Welcome, <%= firstName %> <%= lastName %></h6>
+            <small><%= employeeId %></small>
+            <hr />
+            <a href="/Observer_dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a>
+           
+            <a href="/Observer_copus_result"><i class="bi bi-people-fill"></i> Copus Result</a>
+            <a href="/Observer_copus_history"><i class="bi bi-calendar-event-fill"></i> Copus History</a>
+            <a href="/observer_schedule_management" class="active"><i class="bi bi-clipboard-data"></i> Schedule</a>
+            <a href="/Observer_setting"><i class="bi bi-gear-fill"></i> Settings</a>
+            <hr />
+            <form action="/logout" method="POST">
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+
+        <main class="main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="section-title mb-0">SCHEDULE MANAGEMENT</div>
+                <button class="btn btn-success" id="createScheduleBtn">
+                    <i class="bi bi-plus-circle"></i> Create Observation Schedule
+                </button>
+            </div>
+
+            <!-- Flash Messages -->
+            <% if (success_msg && success_msg.length > 0) { %>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <%= success_msg %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <% } %>
+            <% if (error_msg && error_msg.length > 0) { %>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <%= error_msg %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <% } %>
+
+            <!-- Faculty Schedules Table -->
+            <div class="card mb-4" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 15px;">
+                <div class="card-header" style="background: rgba(255, 255, 255, 0.1); border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                    <h5 class="mb-0" style="color: #17e891;">Faculty Schedules (View Availability)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Faculty Name</th>
+                                    <th>Department</th>
+                                    <th>Schedule Days</th>
+                                    <th>Time</th>
+                                    <th>Room</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (facultySchedules && facultySchedules.length > 0) { %>
+                                    <% facultySchedules.forEach(schedule => { %>
+                                    <tr>
+                                        <td>
+                                            <% if (schedule.faculty_user_id) { %>
+                                                <%= schedule.faculty_user_id.firstname %> <%= schedule.faculty_user_id.lastname %>
+                                            <% } else { %>
+                                                <%= schedule.faculty_firstname || 'N/A' %> <%= schedule.faculty_lastname || '' %>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <% if (schedule.faculty_user_id && schedule.faculty_user_id.department) { %>
+                                                <%= schedule.faculty_user_id.department %>
+                                            <% } else { %>
+                                                <%= schedule.faculty_department || 'N/A' %>
+                                            <% } %>
+                                        </td>
+                                        <td><%= schedule.day_of_week %></td>
+                                        <td><%= schedule.start_time %> - <%= schedule.end_time %></td>
+                                        <td><%= schedule.faculty_room || 'TBA' %></td>
+                                        <td>
+                                            <% 
+                                            let badgeClass = 'bg-secondary';
+                                            if (schedule.status === 'scheduled') badgeClass = 'bg-primary';
+                                            else if (schedule.status === 'completed') badgeClass = 'bg-success';
+                                            else if (schedule.status === 'approved') badgeClass = 'bg-warning';
+                                            else if (schedule.status === 'cancelled') badgeClass = 'bg-danger';
+                                            %>
+                                            <span class="badge <%= badgeClass %>"><%= schedule.status %></span>
+                                        </td>
+                                    </tr>
+                                    <% }); %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">No faculty schedules found.</td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- My Observer Schedules Table -->
+            <div class="card" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 15px;">
+                <div class="card-header" style="background: rgba(255, 255, 255, 0.1); border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                    <h5 class="mb-0" style="color: #17e891;">My Observation Schedules</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Faculty Name</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>COPUS Type</th>
+                                    <th>Room</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (observerSchedules && observerSchedules.length > 0) { %>
+                                    <% observerSchedules.forEach(schedule => { %>
+                                    <tr>
+                                        <td>
+                                            <% if (schedule.faculty_user_id) { %>
+                                                <%= schedule.faculty_user_id.firstname %> <%= schedule.faculty_user_id.lastname %>
+                                            <% } else { %>
+                                                <%= schedule.faculty_name %>
+                                            <% } %>
+                                        </td>
+                                        <td><%= schedule.date ? new Date(schedule.date).toLocaleDateString() : 'N/A' %></td>
+                                        <td><%= schedule.start_time %> - <%= schedule.end_time %></td>
+                                        <td><%= schedule.copus_type %></td>
+                                        <td><%= schedule.room || 'TBA' %></td>
+                                        <td>
+                                            <% 
+                                            let badgeClass = 'bg-secondary';
+                                            if (schedule.status === 'scheduled') badgeClass = 'bg-primary';
+                                            else if (schedule.status === 'completed') badgeClass = 'bg-success';
+                                            else if (schedule.status === 'in_progress') badgeClass = 'bg-warning';
+                                            else if (schedule.status === 'cancelled') badgeClass = 'bg-danger';
+                                            else if (schedule.status === 'rescheduled') badgeClass = 'bg-info';
+                                            %>
+                                            <span class="badge <%= badgeClass %>"><%= schedule.status %></span>
+                                        </td>
+                                        <td>
+                                            <% if (schedule.status === 'scheduled') { %>
+                                                <button class="btn btn-sm btn-warning" onclick="markInProgress('<%= schedule._id %>')">Start</button>
+                                                <button class="btn btn-sm btn-danger" onclick="cancelSchedule('<%= schedule._id %>')">Cancel</button>
+                                            <% } else if (schedule.status === 'in_progress') { %>
+                                                <button class="btn btn-sm btn-success" onclick="markCompleted('<%= schedule._id %>')">Complete</button>
+                                            <% } else { %>
+                                                <span class="text-muted">No Action</span>
+                                            <% } %>
+                                        </td>
+                                    </tr>
+                                    <% }); %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted">No observation schedules created yet.</td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </main>
+
+    <!-- Create Observation Schedule Modal -->
+    <div class="modal fade" id="createScheduleModal" tabindex="-1" aria-labelledby="createScheduleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content" style="background: linear-gradient(135deg, #101c23, #1e3037); color: var(--text-light); border-radius: 15px;">
+                <div class="modal-header" style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                    <h5 class="modal-title" id="createScheduleModalLabel" style="color: #17e891;">Create Observation Schedule</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="createScheduleForm">
+                    <div class="modal-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="faculty_user_id" class="form-label" style="color: rgba(255, 255, 255, 0.7);">Faculty Member *</label>
+                                <select class="form-select" id="faculty_user_id" name="faculty_user_id" required 
+                                        style="background-color: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--text-light);">
+                                    <option value="">Select Faculty Member</option>
+                                    <% if (facultyUsers && facultyUsers.length > 0) { %>
+                                        <% facultyUsers.forEach(faculty => { %>
+                                            <option value="<%= faculty._id %>" style="background-color: #2c3e50; color: white;">
+                                                <%= faculty.firstname %> <%= faculty.lastname %> - <%= faculty.department %>
+                                            </option>
+                                        <% }); %>
+                                    <% } %>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="date" class="form-label" style="color: rgba(255, 255, 255, 0.7);">Observation Date *</label>
+                                <input type="date" class="form-control" id="date" name="date" required 
+                                       style="background-color: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--text-light);">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="start_time" class="form-label" style="color: rgba(255, 255, 255, 0.7);">Start Time *</label>
+                                <input type="time" class="form-control" id="start_time" name="start_time" required 
+                                       style="background-color: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--text-light);">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="end_time" class="form-label" style="color: rgba(255, 255, 255, 0.7);">End Time *</label>
+                                <input type="time" class="form-control" id="end_time" name="end_time" required 
+                                       style="background-color: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--text-light);">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="copus_type" class="form-label" style="color: rgba(255, 255, 255, 0.7);">COPUS Type</label>
+                                <select class="form-select" id="copus_type" name="copus_type" 
+                                        style="background-color: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--text-light);">
+                                    <option value="">Select a faculty member first</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="room" class="form-label" style="color: rgba(255, 255, 255, 0.7);">Room</label>
+                                <input type="text" class="form-control" id="room" name="room" placeholder="e.g., Room 101" 
+                                       style="background-color: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--text-light);">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label for="subject_name" class="form-label" style="color: rgba(255, 255, 255, 0.7);">Subject Name</label>
+                                <input type="text" class="form-control" id="subject_name" name="subject_name" placeholder="e.g., Data Structures" 
+                                       style="background-color: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--text-light);">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label for="notes" class="form-label" style="color: rgba(255, 255, 255, 0.7);">Notes</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Additional notes or instructions..." 
+                                          style="background-color: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--text-light);"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-plus-circle"></i> Create Schedule
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Get all faculty observations data for COPUS type filtering
+        const allFacultyObservations = <%- JSON.stringify(allFacultyObservations || []) %>;
+        
+        console.log('All faculty observations:', allFacultyObservations);
+        
+        // All possible COPUS types
+        const allCopusTypes = ['Copus 1', 'Copus 2', 'Copus 3'];
+        
+        // Function to get taken COPUS types for a specific faculty member
+        function getTakenCopusTypesForFaculty(facultyId) {
+            if (!facultyId) return [];
+            
+            const facultyObservations = allFacultyObservations.filter(obs => 
+                obs.faculty_user_id && obs.faculty_user_id.toString() === facultyId.toString()
+            );
+            
+            return facultyObservations.map(obs => obs.copus_type);
+        }
+        
+        // Function to get the next available COPUS type based on sequential progression
+        function getNextAvailableCopusType(facultyId) {
+            if (!facultyId) return null;
+            
+            const takenCopusTypes = getTakenCopusTypesForFaculty(facultyId);
+            
+            // Sequential COPUS progression logic: 1 → 2 → 3
+            if (!takenCopusTypes.includes('Copus 1')) {
+                return 'Copus 1'; // Must start with Copus 1
+            } else if (!takenCopusTypes.includes('Copus 2')) {
+                return 'Copus 2'; // Can only take Copus 2 after Copus 1
+            } else if (!takenCopusTypes.includes('Copus 3')) {
+                return 'Copus 3'; // Can only take Copus 3 after Copus 1 and 2
+            } else {
+                return null; // All COPUS types completed
+            }
+        }
+        
+        // Function to populate COPUS type dropdown based on selected faculty
+        function populateCopusTypeDropdown(facultyId) {
+            const copusSelect = document.getElementById('copus_type');
+            copusSelect.innerHTML = ''; // Clear existing options
+            
+            if (!facultyId) {
+                // No faculty selected
+                copusSelect.innerHTML = '<option value="" style="background-color: #2c3e50; color: white;">Select a faculty member first</option>';
+                copusSelect.disabled = true;
+                return;
+            }
+            
+            const nextAvailableCopus = getNextAvailableCopusType(facultyId);
+            const takenCopusTypes = getTakenCopusTypesForFaculty(facultyId);
+            
+            console.log(`Faculty ${facultyId} - Taken: ${takenCopusTypes.join(', ')} | Next Available: ${nextAvailableCopus || 'None'}`);
+            
+            if (!nextAvailableCopus) {
+                // All COPUS types completed for this faculty
+                copusSelect.innerHTML = '<option value="" style="background-color: #2c3e50; color: white;" disabled>All COPUS types completed for this faculty</option>';
+                copusSelect.disabled = true;
+            } else {
+                // Add placeholder option
+                const placeholderOption = document.createElement('option');
+                placeholderOption.value = '';
+                placeholderOption.textContent = 'Select COPUS Type';
+                placeholderOption.style.backgroundColor = '#2c3e50';
+                placeholderOption.style.color = 'white';
+                copusSelect.appendChild(placeholderOption);
+                
+                // Only add the next available COPUS type (sequential progression)
+                const option = document.createElement('option');
+                option.value = nextAvailableCopus;
+                option.textContent = nextAvailableCopus;
+                option.style.backgroundColor = '#2c3e50';
+                option.style.color = 'white';
+                copusSelect.appendChild(option);
+                
+                // Add disabled options for future COPUS types to show progression
+                allCopusTypes.forEach(copusType => {
+                    if (copusType !== nextAvailableCopus && !takenCopusTypes.includes(copusType)) {
+                        const disabledOption = document.createElement('option');
+                        disabledOption.value = '';
+                        disabledOption.textContent = `${copusType} (Complete previous COPUS types first)`;
+                        disabledOption.style.backgroundColor = '#2c3e50';
+                        disabledOption.style.color = '#888';
+                        disabledOption.disabled = true;
+                        copusSelect.appendChild(disabledOption);
+                    }
+                });
+                
+                copusSelect.disabled = false;
+            }
+        }
+        
+        // Add event listener for faculty selection change
+        document.getElementById('faculty_user_id').addEventListener('change', function() {
+            const selectedFacultyId = this.value;
+            populateCopusTypeDropdown(selectedFacultyId);
+        });
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            populateCopusTypeDropdown(''); // Start with no faculty selected
+        });
+
+        // Handle create schedule button
+        document.getElementById('createScheduleBtn').addEventListener('click', function() {
+            // Reset form when modal opens
+            document.getElementById('createScheduleForm').reset();
+            populateCopusTypeDropdown(''); // Reset COPUS dropdown
+            const modal = new bootstrap.Modal(document.getElementById('createScheduleModal'));
+            modal.show();
+        });
+
+        // Handle form submission
+        document.getElementById('createScheduleForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            
+            // Validate that a faculty member is selected
+            if (!data.faculty_user_id) {
+                alert('Please select a faculty member.');
+                return;
+            }
+            
+            // Validate that a COPUS type is selected
+            if (!data.copus_type) {
+                alert('Please select a COPUS type.');
+                return;
+            }
+            
+            // Validate sequential COPUS progression
+            const nextAvailableCopus = getNextAvailableCopusType(data.faculty_user_id);
+            if (data.copus_type !== nextAvailableCopus) {
+                const takenTypes = getTakenCopusTypesForFaculty(data.faculty_user_id);
+                if (!nextAvailableCopus) {
+                    alert('All COPUS types have been completed for this faculty member.');
+                } else {
+                    alert(`Invalid COPUS progression! This faculty member must complete ${nextAvailableCopus} next. Taken: ${takenTypes.join(', ') || 'None'}`);
+                }
+                return;
+            }
+            
+            try {
+                const response = await fetch('/observer/create-schedule', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Close modal
+                    bootstrap.Modal.getInstance(document.getElementById('createScheduleModal')).hide();
+                    
+                    // Show success message and reload page
+                    alert('Observation schedule created successfully!');
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while creating the schedule.');
+            }
+        });
+
+        // Handle schedule status updates
+        async function markInProgress(scheduleId) {
+            if (confirm('Mark this observation as in progress?')) {
+                try {
+                    const response = await fetch(`/observer/schedule/${scheduleId}/start`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    });
+                    
+                    const result = await response.json();
+                    if (result.success) {
+                        // Navigate to the COPUS evaluation page
+                        if (result.redirectUrl) {
+                            window.location.href = result.redirectUrl;
+                        } else {
+                            // Fallback to page reload if no redirect URL is provided
+                            location.reload();
+                        }
+                    } else {
+                        alert('Error: ' + result.message);
+                    }
+                } catch (error) {
+                    alert('An error occurred.');
+                }
+            }
+        }
+
+        async function markCompleted(scheduleId) {
+            if (confirm('Mark this observation as completed?')) {
+                try {
+                    const response = await fetch(`/observer/schedule/${scheduleId}/complete`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    });
+                    
+                    const result = await response.json();
+                    if (result.success) {
+                        location.reload();
+                    } else {
+                        alert('Error: ' + result.message);
+                    }
+                } catch (error) {
+                    alert('An error occurred.');
+                }
+            }
+        }
+
+        async function cancelSchedule(scheduleId) {
+            if (confirm('Cancel this observation schedule?')) {
+                try {
+                    const response = await fetch(`/observer/schedule/${scheduleId}/cancel`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    });
+                    
+                    const result = await response.json();
+                    if (result.success) {
+                        location.reload();
+                    } else {
+                        alert('Error: ' + result.message);
+                    }
+                } catch (error) {
+                    alert('An error occurred.');
+                }
+            }
+        }
+
+        // Set minimum date to today
+        document.getElementById('date').min = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+</html>

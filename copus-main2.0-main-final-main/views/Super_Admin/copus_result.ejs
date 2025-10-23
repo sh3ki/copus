@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Super Admin Copus Result</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* --- Root Variables --- */
+:root {
+  --primary-color-start: #0f2027; /* Dark blue */
+  --primary-color-end: #203a43; /* Darker blue */
+  --secondary-color-start: #2c5364; /* Blue-green */
+  --secondary-color-end: #203a43; /* Darker blue */
+  --text-light: #e0e0e0;
+  --text-dark: #333;
+  --sidebar-width: 280px;
+  --accent-color: #17e891; /* A vibrant green for accents */
+  --danger-color: #e74c3c; /* Red for logout/cancel */
+  --card-bg-transparent: rgba(255, 255, 255, 0.05);
+  --border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* --- Base Styles --- */
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, var(--primary-color-start), var(--primary-color-end));
+  color: var(--text-light);
+  min-height: 100vh;
+  margin: 0;
+}
+
+.container-fluid {
+  padding: 0;
+}
+
+.row {
+  margin: 0;
+}
+
+/* --- Sidebar --- */
+.custom-sidebar {
+  width: var(--sidebar-width);
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  background: linear-gradient(to bottom, #11405b, #0f2027);
+  color: var(--text-light);
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 2px 0 15px rgba(0, 0, 0, 0.3);
+  z-index: 1001;
+}
+
+.custom-sidebar h6 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 0.25rem;
+}
+
+.custom-sidebar small {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.custom-sidebar hr {
+  border-color: rgba(255, 255, 255, 0.1);
+  margin: 1.5rem 0;
+}
+
+.custom-sidebar a {
+  color: var(--text-light);
+  text-decoration: none;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: 8px;
+  transition: background 0.3s, color 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.custom-sidebar a i {
+  font-size: 1.25rem;
+}
+
+.custom-sidebar a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--accent-color);
+}
+
+.custom-sidebar a.active {
+  background: linear-gradient(to right, #2c5364, #203a43);
+  color: #fff;
+}
+
+.logout-btn {
+  background: linear-gradient(to right, #e74c3c, #c0392b);
+  border: none;
+  color: #fff;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  text-align: left;
+  width: 100%;
+  font-weight: 600;
+  transition: transform 0.2s;
+}
+
+.logout-btn:hover {
+  background: #c0392b;
+}
+
+/* --- Main Content --- */
+.main-content {
+  margin-left: var(--sidebar-width);
+  padding: 2rem 3rem;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+/* --- Cards Grid --- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+.card {
+  background: var(--card-bg-transparent);
+  backdrop-filter: blur(10px);
+  border-radius: 15px;
+  padding: 2rem;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(23, 232, 145, 0.1);
+}
+
+.info {
+  margin-bottom: 1.5rem;
+}
+
+.info p {
+  margin-bottom: 0.75rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.info strong {
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 600;
+}
+
+.info .blue {
+  color: var(--accent-color);
+  font-weight: 600;
+}
+
+.result-btn {
+  background: linear-gradient(to right, #2c5364, #203a43);
+  border: none;
+  color: #fff;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  text-transform: uppercase;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.3s;
+  width: 100%;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+}
+
+.result-btn:hover {
+  background: linear-gradient(to right, #17e891, #17c87c);
+  color: var(--text-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(23, 232, 145, 0.3);
+  text-decoration: none;
+}
+
+/* --- Charts Section --- */
+.charts-section {
+  margin-bottom: 2rem;
+}
+
+.chart-card {
+  background: var(--card-bg-transparent);
+  backdrop-filter: blur(10px);
+  border-radius: 15px;
+  padding: 1.5rem;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  height: 300px;
+}
+
+.chart-card h5 {
+  color: var(--text-light);
+  margin-bottom: 1rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.chart-card canvas {
+  width: 100% !important;
+  height: calc(100% - 3rem) !important;
+  max-width: 100%;
+  max-height: 240px;
+}
+
+/* --- Responsive Design --- */
+@media (max-width: 1024px) {
+  .custom-sidebar {
+    transform: translateX(-100%);
+  }
+  .main-content {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    padding-top: 2rem;
+  }
+  h1 {
+    font-size: 1.75rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .custom-sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+    box-shadow: none;
+    padding-bottom: 0;
+  }
+  .main-content {
+    margin-left: 0;
+    padding: 1rem;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .card {
+    padding: 1.5rem;
+  }
+}
+  </style>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      
+<!-- Sidebar -->
+<div class="custom-sidebar">
+  <h6>Welcome, <%= firstName %> <%= lastName %></h6>
+  <small>Employee ID: <%= employeeId %></small>
+  <hr>
+  
+  <a href="/super_admin_copus_result"><i class="bi bi-clipboard-data"></i>Dashboard</a>
+  <a href="/Super_Admin_user_management"><i class="bi bi-people-fill"></i> User Management</a>
+  <a href="/Super_Admin_schedule"><i class="bi bi-calendar-fill"></i> Schedule</a>
+  <a href="/Super_Admin_copus_history"><i class="bi bi-clock-history"></i> Copus History</a>
+ <a href="/super_admin_setting"><i class="bi bi-gear-fill"></i>Account & Profile Settings</a>
+  <hr>
+     <form action="/logout" method="POST">
+          <button type="submit" class="logout-btn">Logout</button>
+        </form> 
+</div>
+
+      <!-- Main content -->
+      <main class="main-content">
+        <h1>COPUS RESULT</h1>
+
+        <!-- Charts Section -->
+        <div class="charts-section" style="margin-bottom: 2rem;">
+            <!-- Top 1 Overall Score -->
+            <div class="row mb-4">
+                <div class="col-9">
+                    <div class="chart-card">
+                        <h5>🏆 Top Overall Score</h5>
+                        <canvas id="topOverallChart" width="300" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Top 10 Highest Scores -->
+            <div class="row mb-4">
+                <div class="col-9">
+                    <div class="chart-card">
+                        <h5>📈 Top 10 Highest Scores</h5>
+                        <canvas id="topHighestChart" width="300" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Top 10 Lowest Scores -->
+            <div class="row mb-4">
+                <div class="col-9">
+                    <div class="chart-card">
+                        <h5>📉 Top 10 Lowest Scores</h5>
+                        <canvas id="topLowestChart" width="300" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+            </div>
+        </div>
+
+        <div class="cards">
+            <% if (completedSchedules && completedSchedules.length > 0) { %>
+                <% completedSchedules.forEach(schedule => { %>
+                    <div
+                        class="card"
+                        data-fullname="<%= (schedule.firstname + ' ' + schedule.lastname).toLowerCase() %>" >
+                        <div class="info">
+                            <p><strong>Name:</strong> <%= schedule.firstname %> <%= schedule.lastname %></p>
+                            <p><strong>Department:</strong> <%= schedule.department %></p>
+                            <p>
+                                <strong>Date:</strong>
+                                <span class="blue"><%= schedule.date %></span>
+                            </p>
+                            <p><strong>Start Time:</strong> <%= schedule.start_time %></p>
+                            <p><strong>End Time:</strong> <%= schedule.end_time %></p>
+                            <p><strong>Year Level:</strong> <%= schedule.year_level %></p>
+                            <p><strong>Semester:</strong> <span class="blue"><%= schedule.semester %></span></p>
+                            <p><strong>Subject Code:</strong> <span class="blue"><%= schedule.subject_code %></span></p>
+                            <p><strong>Subject Name:</strong> <span class="blue"><%= schedule.subject %></span></p>
+                            <p><strong>Observer:</strong> <span class="blue"><%= schedule.observer %></span></p>
+                            <p><strong>Copus:</strong> <span class="blue">Copus <%= schedule.copusNumber %></span></p>
+                            <p><strong>Modality:</strong> <%= schedule.modality %></p>
+                        </div>
+
+                        <%
+                            // Construct the result route using the observationId
+                            // The route will be /super_admin_copus_resultX/:observationId
+                            let resultRoute = `/super_admin_copus_result${schedule.copusNumber}/${schedule.observationId}`;
+                        %>
+
+                        <form action="<%= resultRoute %>" method="get">
+                            <button type="submit" class="result-btn">VIEW RESULT</button>
+                        </form>
+                    </div>
+                <% }); %>
+            <% } %>
+        </div>
+      </main>
+      
+    </div>
+  </div>
+  
+  <script src="/js/Super_Admin/copus_result.js"></script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Charts
+        const chartData = <%- JSON.stringify(chartData || { topHighest: [], topLowest: [], topOverall: null }) %>;
+        
+        // Create Top Overall Score Chart
+        if (chartData.topOverall) {
+            const topOverallCtx = document.getElementById('topOverallChart').getContext('2d');
+            new Chart(topOverallCtx, {
+                type: 'bar',
+                data: {
+                    labels: [chartData.topOverall.faculty_name || 'N/A'],
+                    datasets: [{
+                        label: 'Score (%)',
+                        data: [chartData.topOverall.overall_percentage || 0],
+                        backgroundColor: '#17e891',
+                        borderColor: '#15d084',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: `${chartData.topOverall.overall_percentage || 0}% - ${chartData.topOverall.final_rating || 'N/A'}`,
+                            color: '#e0e0e0'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { color: '#e0e0e0' },
+                            grid: { color: 'rgba(224, 224, 224, 0.1)' }
+                        },
+                        x: {
+                            ticks: { color: '#e0e0e0' },
+                            grid: { color: 'rgba(224, 224, 224, 0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Create Top 10 Highest Scores Chart
+        if (chartData.topHighest && chartData.topHighest.length > 0) {
+            const topHighestCtx = document.getElementById('topHighestChart').getContext('2d');
+            new Chart(topHighestCtx, {
+                type: 'bar',
+                data: {
+                    labels: chartData.topHighest.map(item => item.faculty_name || 'N/A'),
+                    datasets: [{
+                        label: 'Score (%)',
+                        data: chartData.topHighest.map(item => item.overall_percentage || 0),
+                        backgroundColor: '#28a745',
+                        borderColor: '#20c997',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { color: '#e0e0e0', font: { size: 10 } },
+                            grid: { color: 'rgba(224, 224, 224, 0.1)' }
+                        },
+                        x: {
+                            ticks: { 
+                                color: '#e0e0e0', 
+                                font: { size: 8 },
+                                maxRotation: 45
+                            },
+                            grid: { color: 'rgba(224, 224, 224, 0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Create Top 10 Lowest Scores Chart
+        if (chartData.topLowest && chartData.topLowest.length > 0) {
+            const topLowestCtx = document.getElementById('topLowestChart').getContext('2d');
+            new Chart(topLowestCtx, {
+                type: 'bar',
+                data: {
+                    labels: chartData.topLowest.map(item => item.faculty_name || 'N/A'),
+                    datasets: [{
+                        label: 'Score (%)',
+                        data: chartData.topLowest.map(item => item.overall_percentage || 0),
+                        backgroundColor: '#dc3545',
+                        borderColor: '#e74c3c',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { color: '#e0e0e0', font: { size: 10 } },
+                            grid: { color: 'rgba(224, 224, 224, 0.1)' }
+                        },
+                        x: {
+                            ticks: { 
+                                color: '#e0e0e0', 
+                                font: { size: 8 },
+                                maxRotation: 45
+                            },
+                            grid: { color: 'rgba(224, 224, 224, 0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+    });
+  </script>
+</body>
+</html>
